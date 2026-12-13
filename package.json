@@ -18,7 +18,9 @@
     "./styles.css": "./dist/theme/spatial.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "AGENTS.md",
+    "docs"
   ],
   "repository": {
     "type": "git",
