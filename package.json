@@ -1,0 +1,56 @@
+{
+  "name": "@michaelzag/spatial-ui",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Shared Three.js / React 19 spatial UX kit: RTS/map camera rig, zero-rerender hover store, WebGL guards, label collision solver, and Playwright helpers",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/e2eHelpers.d.ts",
+      "import": "./dist/testing/e2eHelpers.js"
+    },
+    "./styles.css": "./dist/theme/spatial.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Michaelzag/spatial-ui.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && mkdir -p dist/theme && cp src/theme/spatial.css dist/theme/spatial.css",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@react-three/fiber": ">=9.0.0",
+    "lucide-react": ">=0.400.0",
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0",
+    "three": ">=0.170.0"
+  },
+  "devDependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@types/three": "^0.174.0",
+    "jsdom": "^26.0.0",
+    "lucide-react": "^0.487.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.174.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}
