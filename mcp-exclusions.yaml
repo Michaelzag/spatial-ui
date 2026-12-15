@@ -1,0 +1,17 @@
+schema_version: 1
+exclusions:
+  - route_or_ui: "CameraRig and cameraMath (3D WebGL viewport pan, orbit, zoom, touch, and fly-to navigation)"
+    category: interactive-canvas
+    reason: "Pure client-side Three.js / React 19 WebGL camera physics operating in the browser canvas with no backend API or server state."
+
+  - route_or_ui: "NavPadPopover, CameraSettingsSection, SliderRow, ToggleRow, and localStorage camera preferences"
+    category: interactive-canvas
+    reason: "Client-side browser HUD controls and per-browser localStorage sensitivity preferences; no server-side ERP state or HTTP endpoint exists."
+
+  - route_or_ui: "createHoverStore, resolveLabelCollisions, WebGLErrorBoundary, PostProcessBoundary, DrawingBufferSync, FrameCaptureBridge, and captureSpatialScreenshot"
+    category: interactive-canvas
+    reason: "Browser-only WebGL rendering guards, 60 FPS pointer hover state isolation, screen-space label culling, and local PNG/clipboard screenshot export."
+
+  - route_or_ui: "COSMIC_THEME, STUDIO_THEME, applySpatialThemeVars, @michaelzag/spatial-ui/styles.css, and @michaelzag/spatial-ui/testing"
+    category: plumbing
+    reason: "Static CSS/theme tokens and zero-dependency Playwright E2E test helpers consumed at build and test time by 3D ERP frontend repositories."
