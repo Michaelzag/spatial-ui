@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info:
+  title: "@michaelzag/spatial-ui"
+  version: "0.1.0"
+  summary: Client-side React 19 / Three.js spatial UX kit (no HTTP server or API endpoints)
+  description: >
+    `@michaelzag/spatial-ui` (`Michaelzag/spatial-ui`) is a pure client-side ESM npm library
+    implementing the ADR-0069 spatial 3D UX standard (RTS/map `CameraRig`, `cameraMath`,
+    `createHoverStore`, WebGL guards, `resolveLabelCollisions`, HUD controls, theme presets,
+    and zero-React Playwright E2E helpers). It does not run an HTTP server or expose HTTP routes;
+    `paths` is intentionally empty.
+paths: {}

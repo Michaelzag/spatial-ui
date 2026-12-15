@@ -1,0 +1,97 @@
+name: ERP Docs & Contracts
+
+on:
+  pull_request:
+    paths:
+      - 'erp-app.yaml'
+      - 'openapi.yaml'
+      - 'mcp-exclusions.yaml'
+      - 'openwiki/**'
+      - '.github/workflows/erp-docs.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'erp-app.yaml'
+      - 'openapi.yaml'
+      - 'mcp-exclusions.yaml'
+      - 'openwiki/**'
+      - '.github/workflows/erp-docs.yml'
+
+jobs:
+  validate-docs:
+    name: Validate ERP Docs & Contracts
+    runs-on: [self-hosted, michaelzag]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout service repo
+        uses: actions/checkout@v4
+        with:
+          path: service
+
+      - name: Checkout erp-meta schemas and validator
+        id: checkout-meta
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: flowers-for-cemeteries-erp/erp-meta
+          ref: main
+          token: ${{ secrets.ERP_DOCS_READ_TOKEN || github.token }}
+          path: erp-meta
+          sparse-checkout: |
+            schemas
+            scripts/validate-erp-repo.py
+            data
+            WORKSPACE.md
+            ARCHITECTURE.md
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validator dependencies
+        run: python3 -m pip install --quiet pyyaml jsonschema
+
+      - name: Run ERP repo validator
+        run: |
+          if [ -f erp-meta/scripts/validate-erp-repo.py ]; then
+            python3 erp-meta/scripts/validate-erp-repo.py \
+              service \
+              --erp-meta erp-meta
+          else
+            python3 - <<'PY'
+          import json, pathlib, yaml
+
+          root = pathlib.Path("service")
+          app = yaml.safe_load((root / "erp-app.yaml").read_text())
+          assert app["schema_version"] == 1
+          assert app["identity"]["name"] == "spatial-ui"
+          excl = yaml.safe_load((root / "mcp-exclusions.yaml").read_text())
+          assert excl["schema_version"] == 1
+          spec = yaml.safe_load((root / "openapi.yaml").read_text())
+          assert str(spec.get("openapi", "")).startswith("3.1")
+          assert isinstance(spec.get("paths"), dict)
+          meta = json.loads((root / "openwiki" / ".last-update.json").read_text())
+          assert meta.get("gitHead")
+          assert meta.get("verified_mode") in {"live-readonly", "live-readonly-api", "code-only"}
+          for page in ("overview.md", "ui-guide.md", "workflows.md", "architecture.md", "gotchas.md"):
+              assert (root / "openwiki" / page).is_file(), f"missing openwiki/{page}"
+          print("OK spatial-ui (offline contract sanity check; configure ERP_DOCS_READ_TOKEN for full schema check)")
+          PY
+          fi
+
+  notify-erp-meta:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [validate-docs]
+    runs-on: [self-hosted, michaelzag]
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch erp-app-docs-updated to erp-meta
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.ERP_META_DISPATCH_TOKEN || github.token }}
+        run: |
+          gh api repos/flowers-for-cemeteries-erp/erp-meta/dispatches \
+            -f event_type=erp-app-docs-updated \
+            -f "client_payload[repo]=${GITHUB_REPOSITORY}" \
+            -f "client_payload[sha]=${GITHUB_SHA}"

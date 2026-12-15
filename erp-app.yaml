@@ -1,0 +1,144 @@
+schema_version: 1
+
+identity:
+  name: spatial-ui
+  repo: Michaelzag/spatial-ui
+  domain: catalog
+  status: live
+  url: null
+  owner: Michael Broel
+  adrs:
+    - ADR-0069
+
+boundaries:
+  does:
+    - Provide the shared public MIT React 19 / Three.js (@react-three/fiber) spatial UX kit (@michaelzag/spatial-ui) consumed by 3D ERP applications such as nebula and universe
+    - Implement the standardized RTS/map CameraRig (left-drag horizontal pan with target.y locked, right-drag spherical orbit, cursor-anchored wheel zoom, middle-drag dolly, touch pan/pinch, monotonic-nonce fly-to, and window.__SPATIAL_CAM__ debug handle) plus pure cameraMath helpers
+    - Provide clamped localStorage camera settings persistence (loadCameraSettings, saveCameraSettings, clampCameraSettings) and accessible HUD primitives (NavPadPopover, CameraSettingsSection, SliderRow, ToggleRow)
+    - Provide zero-rerender 3D hover state isolation (createHoverStore via React 19 useSyncExternalStore), WebGL safety and screenshot guards (WebGLErrorBoundary, PostProcessBoundary, DrawingBufferSync, FrameCaptureBridge, captureSpatialScreenshot), and 2D AABB screen-space label collision culling (resolveLabelCollisions)
+    - Provide theme token presets (COSMIC_THEME, STUDIO_THEME, applySpatialThemeVars), shared glass CSS utilities (@michaelzag/spatial-ui/styles.css), and zero-React/zero-Three Playwright E2E invariant helpers (@michaelzag/spatial-ui/testing)
+  does_not:
+    - Run an HTTP server, backend API, background worker, or Kubernetes workload (pure client-side npm library published via GitHub Release tarball and GitHub Packages)
+    - Authenticate users, enforce ERP grants, or call erp-identity, erp-core, or any backend service
+    - Read from or write to Neo4j, PostgreSQL, MinIO, Hatchet, ZagDB, or any server-side datastore
+    - Own domain-specific 3D scenes, shaders, layouts, or ERP business logic (those stay inside consuming apps like nebula and universe)
+    - Expose MCP tools or bundle @react-three/drei <Html> portals
+
+auth:
+  browser_oidc: false
+  forwarded_erpforward: false
+  badge_pin: false
+  grants: []
+
+capabilities:
+  - id: rts_camera_rig
+    summary: Standardized Three.js / React 19 RTS/map CameraRig with left-drag horizontal pan, right-drag spherical orbit, cursor-anchored scroll zoom, touch pan/pinch, monotonic-nonce fly-to, programmatic CameraController, and pure cameraMath utilities
+    surface: [ui]
+    ui_equivalent: "3D <Canvas> viewport pointer/wheel/touch navigation and window.__SPATIAL_CAM__ controller"
+    http_route: null
+    mcp_tool: null
+    grant: null
+    mutates: false
+    idempotent: true
+    parity_status: excluded
+
+  - id: camera_settings_persistence
+    summary: Clamped localStorage camera control settings (zoomSpeed, panSpeed, rotateSpeed, dampingFactor, flySpeed, invertZoom, invertOrbit) and ready-made CameraSettingsSection, SliderRow, and ToggleRow HUD controls
+    surface: [ui]
+    ui_equivalent: "Settings drawer Camera & Mouse sliders and invert switches (data-testid=setting-*)"
+    http_route: null
+    mcp_tool: null
+    grant: null
+    mutates: true
+    idempotent: true
+    parity_status: excluded
+
+  - id: accessible_nav_pad
+    summary: On-screen accessible camera navigation popover (NavPadPopover) mirroring pan, azimuth rotate, polar tilt, and reset-view actions for keyboard/accessibility users and automated QA
+    surface: [ui]
+    ui_equivalent: "Bottom-right Camera Nav popover (data-testid=camera-nav-pad)"
+    http_route: null
+    mcp_tool: null
+    grant: null
+    mutates: false
+    idempotent: true
+    parity_status: excluded
+
+  - id: zero_rerender_hover_store
+    summary: React 19 useSyncExternalStore pub/sub hover store (createHoverStore) with shallow Object.is equality checks so 60 FPS 3D raycast hover never re-renders <Canvas> or <App>
+    surface: [ui]
+    ui_equivalent: "Leaf HUD hover tooltip/preview overlays subscribed outside <Canvas>"
+    http_route: null
+    mcp_tool: null
+    grant: null
+    mutates: false
+    idempotent: true
+    parity_status: excluded
+
+  - id: webgl_guards_and_screenshots
+    summary: WebGL resilience and frame-capture primitives (WebGLErrorBoundary with 2D fallback, PostProcessBoundary, Chromium DrawingBufferSync DPR guard, FrameCaptureBridge at useFrame priority 2, and watermarked clipboard/PNG captureSpatialScreenshot)
+    surface: [ui]
+    ui_equivalent: "Canvas 2D fallback boundary and HUD Shot screenshot button"
+    http_route: null
+    mcp_tool: null
+    grant: null
+    mutates: false
+    idempotent: true
+    parity_status: excluded
+
+  - id: screen_space_label_collision
+    summary: Priority-ordered 2D AABB multi-slot label collision solver (resolveLabelCollisions) for floating screen-space HTML labels rendered outside <Canvas>
+    surface: [ui]
+    ui_equivalent: "Screen-space HTML label overlay layer above 3D <Canvas>"
+    http_route: null
+    mcp_tool: null
+    grant: null
+    mutates: false
+    idempotent: true
+    parity_status: excluded
+
+  - id: spatial_theme_presets
+    summary: Theme token presets (COSMIC_THEME, STUDIO_THEME), CSS custom property injector (applySpatialThemeVars), and .spatial-glass / .spatial-glass-strong utility classes
+    surface: [ui]
+    ui_equivalent: "Consuming app dark cosmic/studio glass panels and CSS variables"
+    http_route: null
+    mcp_tool: null
+    grant: null
+    mutates: false
+    idempotent: true
+    parity_status: excluded
+
+  - id: playwright_e2e_helpers
+    summary: Zero-React, zero-Three Playwright E2E invariant helpers (findOverlappingRects, waitAnimationFrames) exported from @michaelzag/spatial-ui/testing
+    surface: [cli]
+    ui_equivalent: null
+    http_route: null
+    mcp_tool: null
+    grant: null
+    mutates: false
+    idempotent: true
+    parity_status: excluded
+
+engineering:
+  stack: "TypeScript 5.8 / React 19 / Three.js (@react-three/fiber) / Vitest (ESM npm library)"
+  build_cmd: "npm ci && npm run typecheck && npm run build"
+  test_cmd: "npm test && npm run typecheck"
+  ports: {}
+  stores:
+    graph_map: null
+    neo4j_writes: []
+    neo4j_reads: []
+    postgres: null
+    minio_buckets: []
+    hatchet_tenant: null
+    zagdb: null
+  calls: []
+  shared_kits: []
+  deploy:
+    namespace: null
+    argocd_app: null
+    image: null
+  entry_points:
+    library: src/index.ts
+    testing: src/testing/e2eHelpers.ts
+    styles: src/theme/spatial.css
