@@ -17,6 +17,10 @@ on:
       - 'openwiki/**'
       - '.github/workflows/erp-docs.yml'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate-docs:
     name: Validate ERP Docs & Contracts
@@ -44,13 +48,10 @@ jobs:
             WORKSPACE.md
             ARCHITECTURE.md
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Install validator dependencies
-        run: python3 -m pip install --quiet pyyaml jsonschema
+        run: |
+          python3 -c "import yaml, jsonschema" 2>/dev/null \
+            || python3 -m pip install --quiet --break-system-packages pyyaml jsonschema
 
       - name: Run ERP repo validator
         run: |
